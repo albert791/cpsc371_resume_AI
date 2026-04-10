@@ -7,4 +7,5 @@ langgraph
 huggingface_hub
 transformers
 torch
-torchvision 
+torchvision
+chromadb 
