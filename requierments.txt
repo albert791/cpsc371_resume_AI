@@ -6,5 +6,5 @@ langchain_community
 langgraph
 huggingface_hub
 transformers
-torch --index-url https://download.pytorch.org/whl/cu130
-torchvision --index-url https://download.pytorch.org/whl/cu130
+torch
+torchvision 
