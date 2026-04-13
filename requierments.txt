@@ -9,3 +9,7 @@ transformers
 torch
 torchvision
 chromadb 
+langchain_ollama
+langgraph-cli
+langgraph-cli[inmem]
+unsloth

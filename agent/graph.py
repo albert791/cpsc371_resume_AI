@@ -25,12 +25,12 @@ builder.add_node("submitter", run_submitter)
 
 builder.set_entry_point("classify_intent")
 
-# Conditional edge — after classifying intent, branch to the right module
-builder.add_conditional_edges("classify_intent", route_by_intent)
+# # Conditional edge — after classifying intent, branch to the right module
+# builder.add_conditional_edges("classify_intent", route_by_intent)
 
-# After each module, end the current turn
-builder.add_edge("scraper", END)
-builder.add_edge("resume_generator", END)
-builder.add_edge("submitter", END)
+# # After each module, end the current turn
+# builder.add_edge("scraper", END)
+# builder.add_edge("resume_generator", END)
+# builder.add_edge("submitter", END)
 
 graph = builder.compile()
