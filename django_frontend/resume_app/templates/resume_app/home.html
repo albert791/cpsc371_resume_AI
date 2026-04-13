@@ -1,0 +1,31 @@
+{% extends 'resume_app/base.html' %}
+
+{% block title %}Home | Resume AI Assistant{% endblock %}
+
+{% block content %}
+<section class="hero-layout">
+  <div class="hero-left">
+    <div class="pill">CPSC 371 Project Demo</div>
+    <h1 class="hero-title">AI-Powered Job Application Assistant</h1>
+    <p class="hero-subtitle">
+      Upload a base resume, paste a job description, generate a tailored resume draft,
+      and preview the result in a clean Django interface.
+    </p>
+    <div class="cta-row">
+      <a href="{% url 'generate_resume' %}" class="btn-primary">Start Generating</a>
+      <a href="{% url 'chatbot' %}" class="btn-secondary">Open Chatbot</a>
+    </div>
+  </div>
+
+  <div class="side-card">
+    <h2>How to use</h2>
+    <ul class="bullet-list">
+      <li>Upload a base resume</li>
+      <li>Paste a target job description</li>
+      <li>Generate a tailored resume draft</li>
+      <li>Preview and edit the result</li>
+      <li>Use the built-in chatbot for quick tips</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

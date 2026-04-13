@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Resume AI Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'resume_app/style.css' %}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Resume AI Assistant</div>
+    <div class="nav-links">
+      <a href="{% url 'generate_resume' %}" class="{% if request.resolver_match.url_name == 'generate_resume' %}active{% endif %}">Generate Resume</a>
+      <a href="{% url 'preview_resume' %}" class="{% if request.resolver_match.url_name == 'preview_resume' %}active{% endif %}">Preview</a>
+      <a href="{% url 'chatbot' %}" class="{% if request.resolver_match.url_name == 'chatbot' %}active{% endif %}">Chatbot</a>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
