@@ -1,0 +1,43 @@
+{% extends 'resume_app/base.html' %}
+
+{% block title %}Generate Resume | Resume AI Assistant{% endblock %}
+
+{% block content %}
+<section class="single-form-layout">
+
+  <div class="main-card">
+    <h1 class="page-title">Generate Tailored Resume</h1>
+    <p class="page-text">
+      Upload your resume and paste the job description to generate a tailored resume preview.
+    </p>
+
+    {% if messages %}
+      <div class="message-list">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="field-group">
+        <label for="{{ form.uploaded_resume.id_for_label }}">Upload resume</label>
+        {{ form.uploaded_resume }}
+        <div class="help-text">Supported demo file types: PDF, DOC, DOCX, TXT.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="{{ form.job_description.id_for_label }}">Job description</label>
+        {{ form.job_description }}
+      </div>
+
+      <div class="form-submit">
+        <button type="submit" class="btn-primary">Generate Resume</button>
+      </div>
+    </form>
+  </div>
+
+</section>
+{% endblock %}
