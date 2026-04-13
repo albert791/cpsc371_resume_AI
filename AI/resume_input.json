@@ -1,0 +1,46 @@
+{
+    "Info": [
+        {
+            "name": "Adam Osmond",
+            "age": "26",
+            "email": "aosmond@unbc.ca",
+            "phone_number": "250 111 1111"
+        }
+    ],
+    "education": [
+        {
+            "title": "Bachlors of Computer Science",
+            "school": "University of Britich Columbia",
+            "location": "Prince George, BC, Canada",
+            "start_date": "September 2023",
+            "end_date": "April 2026"
+        }
+    ],
+    "experience": [
+        {
+            "job_title": "research assistant",
+            "company": "BIRG research labd",
+            "location": "where you worked",
+            "start_date": "January 14 2026",
+            "end_date": "present",
+            "description": "research into applications of AI in elder care"
+        }
+    ],
+    "skills": [
+        {
+            "title": "AI trechnologies",
+            "descritption": "langchain, huggingface, transformers"
+        },
+        {
+            "title": "programing languages",
+            "descritption": "Java, python"
+        }
+    ],
+    "portfollio": [
+        {
+            "project_title": "AI resume generator",
+            "descritpion": "Any AI agent application to search for jobs, generate a resume, and apply for it",
+            "github_link": "https://github.com/albert791/cpsc371_resume_AI.git"
+        }
+    ]
+}
