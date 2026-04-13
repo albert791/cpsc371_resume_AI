@@ -14,7 +14,7 @@ def scrape_jobs(query: str, site: str = "https://ca.indeed.com") -> list:
         )
 
         page.goto(f"{site}/jobs?q={encoded_query}&l=Canada")
-        page.wait_for_load_state("networkidle")
+        # page.wait_for_load_state("networkidle")
 
         html = page.content()
 
