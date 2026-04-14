@@ -14,3 +14,5 @@ langgraph-cli
 langgraph-cli[inmem]
 unsloth
 playwright-stealth
+asyncio
+langgraph-sdk
