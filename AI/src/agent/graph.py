@@ -49,15 +49,6 @@ use unsloth for training
 
 
 
-
-
-
-
-
-
-
-
-
 llm = ChatOllama(model="gemma4")
 
 
@@ -159,6 +150,8 @@ async def call_model(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
 #     else:
 #         return END  # general chat, just respond
     
+
+
 # Define the graph
 graph = (
     StateGraph(State, context_schema=Context)
