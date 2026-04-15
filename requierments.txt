@@ -14,6 +14,8 @@ langgraph-cli
 langgraph-cli[inmem]
 unsloth
 playwright-stealth
+asyncio
+langgraph-sdk
 pdfplumber
 python-docx
 pymupdf
