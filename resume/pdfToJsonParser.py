@@ -2,23 +2,23 @@ import fitz
 import docx
 import json
 import re
-import requests
+import asyncio
 
+from langgraph_sdk import get_client
+
+
+# =========================
 # EXTRACT TEXT
+# =========================
 
 def extract_text_from_pdf(file_path):
     doc = fitz.open(file_path)
-    text = ""
-
-    for page in doc:
-        text += page.get_text("text") + "\n"
-
-    return text
+    return "\n".join(page.get_text("text") for page in doc)
 
 
 def extract_text_from_docx(file_path):
     doc = docx.Document(file_path)
-    return "\n".join([p.text for p in doc.paragraphs])
+    return "\n".join(p.text for p in doc.paragraphs)
 
 
 def extract_text(file_path):
@@ -30,8 +30,9 @@ def extract_text(file_path):
         raise ValueError("Unsupported file format")
 
 
-
+# =========================
 # CLEAN TEXT
+# =========================
 
 def clean_text(text):
     text = re.sub(r'\r', '\n', text)
@@ -40,88 +41,64 @@ def clean_text(text):
     return text.strip()
 
 
+# =========================
+# LANGGRAPH CALL
+# =========================
 
-# OLLAMA (PHI-3 CALL)
+async def extract_with_langgraph(text):
 
+    client = get_client(
+        url="http://127.0.0.1:2024",
+        api_key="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"
+    )
 
-def extract_with_ollama(text):
-    prompt = f"""
-You are a resume parser.
+    assistants = await client.assistants.search()
 
-Extract structured JSON from the resume below.
+    agent = assistants[0]
 
-Return ONLY valid JSON. No explanations. No markdown.
+    thread = await client.threads.create()
 
-JSON format:
-{{
-  "name": "",
-  "email": "",
-  "phone": "",
-  "summary": "",
-  "skills": [],
-  "education": [],
-  "experience": [],
-  "projects": [],
-  "certifications": [],
-  "publications": [],
-  "awards": []
-}}
-
-Rules:
-- If field not present, use "" or []
-- Do NOT hallucinate information
-- Keep bullet points as arrays
-- Be accurate
-
-RESUME:
-{text}
-"""
-
-    response = requests.post(
-        "http://localhost:11434/api/generate",
-        json={
-            "model": "phi3",
-            "prompt": prompt,
-            "stream": False
+    result = await client.runs.wait(
+        thread["thread_id"],
+        agent["assistant_id"],
+        input={
         }
     )
 
-    result = response.json()["response"]
+    print("\nRAW RESULT:\n", result)
 
-    # Try to safely parse JSON
-    try:
-        return json.loads(result)
-    except json.JSONDecodeError:
-        # fallback: extract JSON block if model adds text
-        match = re.search(r"\{.*\}", result, re.DOTALL)
-        if match:
-            return json.loads(match.group(0))
-        else:
-            raise ValueError("Model did not return valid JSON")
+    output = result.get("json_output") or result.get("user_message")
+
+    if isinstance(output, str):
+        try:
+            return json.loads(output)
+        except:
+            match = re.search(r"\{.*\}", output, re.DOTALL)
+            if match:
+                return json.loads(match.group(0))
+            raise ValueError(output)
+
+    return output
 
 
 # =========================
-# STEP 4: SAVE OUTPUT
+# SAVE OUTPUT
 # =========================
 
-def save_output(raw_text, parsed_json, filename="resume_output.json"):
-    output = {
-        "raw_text": raw_text,
-        "parsed_data": parsed_json
-    }
-
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2, ensure_ascii=False)
-
-    print(f"Saved output to {filename}")
+def save_output(raw_text, parsed_json):
+    with open("resume_output.json", "w", encoding="utf-8") as f:
+        json.dump({
+            "raw_text": raw_text,
+            "parsed_data": parsed_json
+        }, f, indent=2, ensure_ascii=False)
 
 
 # =========================
 # MAIN
 # =========================
 
-if __name__ == "__main__":
-    file_path = "resume.pdf"  # change this
+async def main():
+    file_path = "Resume.pdf"
 
     print("Extracting text...")
     raw_text = extract_text(file_path)
@@ -129,10 +106,14 @@ if __name__ == "__main__":
     print("Cleaning text...")
     cleaned_text = clean_text(raw_text)
 
-    print("Sending to Phi-3 (Ollama)...")
-    parsed_data = extract_with_ollama(cleaned_text)
+    print("Sending to LangGraph...")
+    parsed = await extract_with_langgraph(cleaned_text)
 
-    print("\nParsed JSON:\n")
-    print(json.dumps(parsed_data, indent=2, ensure_ascii=False))
+    print("\nFINAL JSON:\n")
+    print(json.dumps(parsed, indent=2, ensure_ascii=False))
 
-    save_output(cleaned_text, parsed_data)
+    save_output(cleaned_text, parsed)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
