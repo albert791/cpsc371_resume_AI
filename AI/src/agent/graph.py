@@ -18,10 +18,11 @@ from typing_extensions import TypedDict
 from langchain_ollama import ChatOllama
 from typing import TypedDict, List, Optional
 #from agent.state import AgentState
+from pydantic import BaseModel, Field
+from typing import Literal
 
-
-
-
+# guide for conditional routing
+# https://medium.com/@email2argha/smarter-ai-workflows-with-routing-in-langgraph-the-content-router-use-case-2c2c48adb71e
 
 
 
@@ -41,8 +42,10 @@ pip install markdowntodocx
 use unsloth for training 
 """
 
-
-
+# a dictionary constraining the options for routing
+# in theory this should constrain the llm route node to returning an answer we can use
+class Route(BaseModel):
+    route: Literal["resume", "chat"]
 
 
 
@@ -71,7 +74,7 @@ class State:
     """
 
     user_message: Optional[str] = "temp"          # what the user typed
-    # intent: str                 # "search_jobs", "generate_resume", "submit"
+    intent: str  = "chat"               # "search_jobs", "generate_resume", "submit"
     # job_listings: List[dict]    # scraped jobs
     # selected_job: Optional[dict]
     # user_profile: dict          # base resume data
@@ -80,7 +83,40 @@ class State:
     # messages: List[dict]        # full chat history
 
 
-async def call_model(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
+# use the ai to figure out what the user wants and return an identifing key word for it
+async def router(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
+    llm_route = llm.with_structured_output(Route)
+
+    messages = [
+        (
+            "system", 
+                """
+                    you are an assistant and you need to classifly the users query into one of these catagories: resume, chat.
+                    If the user wants the generate a resume, return resume.
+                    If the user wants anything else return chat.
+                    for all cases return your answer as a dictionary object
+                """,
+        ),
+        (
+            "human", str(state.user_message)
+        ),
+    ]
+    response = llm_route.invoke(messages)
+    return { "intent": response.route}
+
+async def chat(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
+
+    messages = [
+    (
+        "system", "you are an job hunting consultent, you are an expert at helping and advising your client on finding jobs",
+    ),
+    ("human", str(state.user_message)),
+    ]
+
+    response = llm.invoke(messages)
+    return {"user_message": response}
+
+async def resume(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
     """Process input and returns output.
 
     Can use runtime context to alter behavior.
@@ -88,11 +124,12 @@ async def call_model(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
     with open('resume_input.json', 'r') as file:
         resume = file.read()
 
+    # f"""your client has this information {resume}, generate a resume for them to use, using markdown text markup format"""
     messages = [
     (
         "system", "You are a helpful assistant that creates resumes in markdown format for users.",
     ),
-    ("human", f"""your client has this information {resume}, generate a resume for them to use, using markdown text markup format"""),
+    ("human", f"{str(state.user_message)}, please generate the resume in markdown format"),
     ]
 
     response = llm.invoke(messages)
@@ -138,29 +175,34 @@ async def call_model(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
 #         #submit_application(state['selected_job'], state['generated_resume'])
 #     #return state
 
-# async def route_by_intent(state: State) -> str:
-#     """This is an edge — it decides which node to go to next."""
-#     intent = state.get("intent", "")
-#     if intent == "search_jobs":
-#         return "scraper"
-#     elif intent == "generate_resume":
-#         return "resume_generator"
-#     elif intent == "submit_application":
-#         return "submitter"
-#     else:
-#         return END  # general chat, just respond
+
+# the routing functuion that figures out what node to go to next based on the llms assesment in the router node
+def route_by_intent(state: State) -> str:
+    """This is an edge — it decides which node to go to next."""
+    intent = state.intent
+    if intent == "resume":
+        return "resume"
+    else:
+        return "chat"  # general chat, just respond
     
 
 
 # Define the graph
 graph = (
     StateGraph(State, context_schema=Context)
-    .add_node(call_model)
+    
+    .add_node(router)
+    .add_node(resume)
+    .add_node(chat)
     # .add_node(classify_intent)
     # .add_node(run_scraper)
     # .add_node(run_resume_generator)
     # .add_node(run_submitter)
-    .add_edge("__start__", "call_model")
+    .add_edge("__start__", "router")
+    #decide which node to go to
+    .add_conditional_edges("router", route_by_intent, {"resume": "resume", "chat": "chat"})
+    .add_edge("resume", END)
+    .add_edge("chat", END)
     .compile(name="New Graph")
 )
 
