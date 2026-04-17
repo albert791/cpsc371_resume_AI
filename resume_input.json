@@ -1,0 +1,39 @@
+{
+  "name": "Mayank Chawda",
+  "email": "mayankchawda2004@gmail.com",
+  "phone": "(647)-838-9376",
+  "summary": "Friendly and dependable university student with experience in retail sales, customer service, team collaboration, and food preparation.",
+  "skills": [
+    "Customer Service & Customer Engagement",
+    "Cash Handling & POS Systems",
+    "Teamwork & Communication",
+    "Time Management & Organization",
+    "Stocking & Inventory Management",
+    "Computer Literacy (Excel, Word)"
+  ],
+  "education": [
+    {
+      "degree": "BSc. Computer Science",
+      "institution": "University of Northern British Columbia",
+      "graduation_date": "December 2026"
+    }
+  ],
+  "experience": [
+    {
+      "position": "Sales Associate",
+      "company": "House Of Knives",
+      "start_date": "August 2025",
+      "end_date": "Present"
+    },
+    {
+      "position": "Line Cook",
+      "company": "Montana’s BBQ & BAR",
+      "start_date": "September 2024",
+      "end_date": "May 2025"
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "publications": [],
+  "awards": []
+}

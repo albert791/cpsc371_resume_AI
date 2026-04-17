@@ -6,6 +6,11 @@
 <section class="preview-card">
   <h1 class="page-title" style="font-size:2.35rem;">Resume Preview</h1>
   <p class="page-text">This page shows the generated output after you submit the form.</p>
+
+  <div style="margin-bottom: 18px;">
+    <a href="{% url 'download_resume_pdf' %}" class="btn-primary">Download PDF</a>
+  </div>
+
   <div class="preview-box">{{ generated_resume|default:"No preview available yet. Generate a resume first." }}</div>
 </section>
 {% endblock %}

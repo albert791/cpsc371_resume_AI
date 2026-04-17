@@ -1,27 +1,58 @@
-# resume/generator.py
-from langchain_openai import ChatOpenAI
-from resume.vectorstore import build_vectorstore
+import asyncio
+import os
+import sys
+
+# Add AI/src to Python path so we can import the LangGraph app
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
+AI_SRC = os.path.join(PROJECT_ROOT, "AI", "src")
+
+if AI_SRC not in sys.path:
+    sys.path.insert(0, AI_SRC)
+
+from agent.graph import graph
+
 
 def generate_resume(job: dict, profile: dict) -> str:
-    vectorstore = build_vectorstore(profile)
-    
-    # RAG: retrieve only the relevant parts of the user's background
-    relevant_chunks = vectorstore.similarity_search(
-        query=job['description'], k=8
-    )
-    context = "\n".join([doc.page_content for doc in relevant_chunks])
-
-    llm = ChatOpenAI(model="gpt-4o")
-    prompt = f"""
-    Job title: {job['title']}
-    Job description: {job['description']}
-
-    Relevant candidate background:
-    {context}
-
-    Write a tailored, ATS-optimized resume for this job. 
-    Use only information present in the candidate background — do not invent anything.
-    Format as clean plain text with standard resume sections.
     """
-    response = llm.invoke(prompt)
-    return response.content
+    Uses the LangGraph workflow instead of calling ChatOpenAI directly.
+    The parsed resume profile and target job description are packed into
+    one prompt and sent to the graph with intent='resume'.
+    """
+
+    user_message = f"""
+Create a tailored, ATS-friendly resume for the following job.
+
+Job title:
+{job.get("title", "Target Role")}
+
+Job description:
+{job.get("description", "")}
+
+Candidate profile:
+{profile}
+
+Important rules:
+- Use only information from the candidate profile
+- Do not invent experience, skills, or education
+- Format the result as a clean plain-text resume
+- Include standard sections when relevant
+"""
+
+    async def run_graph():
+        result = await graph.ainvoke(
+            {
+                "user_message": user_message,
+                "intent": "resume",
+            }
+        )
+        return result
+
+    result = asyncio.run(run_graph())
+
+    output = result.get("user_message", "")
+
+    if hasattr(output, "content"):
+        return output.content
+
+    return str(output)
