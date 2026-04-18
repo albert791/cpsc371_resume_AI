@@ -12,6 +12,8 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.http import FileResponse, Http404
 from asgiref.sync import async_to_sync, sync_to_async
+from langgraph_sdk import get_client
+
 
 # Make backend folders importable
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -170,13 +172,34 @@ def download_resume_pdf(request):
     )
 
 
-def chatbot(request):
+async def chatbot(request):
     reply = None
 
     if request.method == "POST":
         form = ChatForm(request.POST)
         if form.is_valid():
-            reply = "Chatbot backend not connected yet."
+            client = get_client( 
+                url="http://127.0.0.1:2024",
+                api_key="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"
+            )
+
+
+            assistants = await client.assistants.search()
+
+            # We auto-create an assistant for each graph you register in config.
+            agent = assistants[0]
+
+            # Start a new thread
+            thread = await client.threads.create()
+
+            # Start a streaming run
+            
+            result = await client.runs.wait(thread['thread_id'], agent['assistant_id'], input={"user_message": form.cleaned_data.get("message")})
+            # print(result)
+
+            output = result.get("user_message", "").get("content", "")
+        
+            reply = result.get("user_message", "").get("content", "")
     else:
         form = ChatForm()
 
