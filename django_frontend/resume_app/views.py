@@ -4,6 +4,8 @@ import uuid
 import json
 import tempfile
 import asyncio
+import markdown
+from django.utils.safestring import mark_safe
 
 from django.conf import settings
 from django.contrib import messages
@@ -133,13 +135,18 @@ def generate_resume_view(request):
 
 
 def preview_resume(request):
+    raw_resume = request.session.get("generated_resume", "")
+
+    html_resume = markdown.markdown(
+        raw_resume,
+        extensions=["extra", "tables", "fenced_code"]
+    )
+
     return render(
         request,
         "resume_app/preview_resume.html",
         {
-            "generated_resume": request.session.get("generated_resume", ""),
-            "uploaded_resume_name": request.session.get("uploaded_resume_name", ""),
-            "uploaded_resume_saved_path": request.session.get("uploaded_resume_saved_path", ""),
+            "generated_resume": mark_safe(html_resume),
         },
     )
 
