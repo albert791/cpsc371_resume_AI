@@ -48,3 +48,19 @@ if you have not done so
 
 
 #####################################################################################
+
+
+########################################### general running instructions #######################################
+
+once you have installed all nessacary dependencies and programs here is how to run the application
+
+step 1: make sure Ollama is running on yur computer
+
+step 2: open the terminal and cd into cpsc371_resume_AI/AI and then run the command: langgragh dev --allow-blocking
+
+step 3: in a second terminal cd into cpsc371_resume_AI/django_frontend and run the command" py manage.py runserver
+    - go to address http://127.0.0.1:8000/ in your browser to go to the web app
+    - if this is your first time running the app you will need to run some setup commands found in the README in the django_frontend folder
+
+
+##############################################################################################################
