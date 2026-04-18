@@ -110,7 +110,7 @@ def generate_resume_view(request):
                 }
 
                 # Step 5: Generate tailored resume using LangGraph-backed generator
-                generated_resume = asyncio.run(generate_resume(job, profile))
+                generated_resume = asyncio.run(generate_resume(job, cleaned_text))
 
                 request.session["generated_resume"] = generated_resume
                 request.session["uploaded_resume_name"] = uploaded_file.name

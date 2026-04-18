@@ -15,7 +15,7 @@ if AI_SRC not in sys.path:
 #from agent.graph import graph
 
 
-async def generate_resume(job: dict, profile: dict) -> str:
+async def generate_resume(job: dict, profile: str) -> str:
     """
     Uses the LangGraph workflow instead of calling ChatOpenAI directly.
     The parsed resume profile and target job description are packed into
