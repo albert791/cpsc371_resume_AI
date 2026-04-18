@@ -3,11 +3,13 @@ import sys
 import uuid
 import json
 import tempfile
+import asyncio
 
 from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.http import FileResponse, Http404
+from asgiref.sync import async_to_sync, sync_to_async
 
 # Make backend folders importable
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -50,12 +52,56 @@ def generate_resume_view(request):
                 cleaned_text = clean_text(raw_text)
 
                 # Step 2: Parse resume into structured JSON
-                profile = extract_with_langgraph(cleaned_text)
+                #profile = extract_with_langgraph(cleaned_text)
+
+                profile = """
+
+{
+  "name": "Mayank Chawda",
+  "email": "mayankchawda2004@gmail.com",
+  "phone": "(647)-838-9376",
+  "summary": "Friendly and dependable university student with experience in retail sales, customer service as a Sales Associate at House of Knives since August 2025 and previously line cook at Montana’s BB&B from September 2024 – May 2025. Skilled in creating positive shopping experiences, maintaining clean environments, collaborating with team members to meet sales goals.",
+  "skills": [
+    "Customer Service & Customer Engagement",
+    "Cash Handling & POS Systems",
+    "Teamwork & Communication",
+    "Time Management & Organization",
+    "Stocking & Inventory Management",
+    "Computer Literacy (Excel, Word)"
+  ],
+  "education": [
+    {
+      "degree": "BSc. Computer Science",
+      "institution": "University of Northern British Columbia",
+      "graduation_date": "December 2026"
+    }
+  ],
+  "experience": [
+    {
+      "company": "House Of Knives",
+      "position": "Sales Associate",
+      "start_date": "August 2025",
+      "end_date": "Present",
+      "description": "- Assisted customers in selecting products by understanding their needs and recommending suitable options. \n - Maintained accurate sales transactions and inventory records using POS system.\n - Ensured the store remained clean, organized, and visually appealing for customers.\n - Collaborated with team members to meet daily sales goals and support overall store operations."
+    },
+    {
+      "company": "Montana’s BB&B",
+      "position": "Line Cook",
+      "start_date": "September 2024",
+      "end_date": "May 2025",
+      "description": "- Worked as a line cook in a fast-paced kitchen environment, preparing and plating dishes efficiently while maintaining high food quality and consistency.\n - Collaborated with kitchen staff to manage orders, maintain cleanliness, and ensure smooth kitchen operations during peak hours.\n - Followed food safety and sanitation standards, including proper food handling, storage, and kitchen hygiene practices."
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "publications": [],
+  "awards": []
+}"""
 
                 # Step 3: Save parsed profile where graph can read it
-                resume_input_path = os.path.join(settings.BASE_DIR, "resume_input.json")
-                with open(resume_input_path, "w", encoding="utf-8") as f:
-                    json.dump(profile, f, indent=2, ensure_ascii=False)
+                # resume_input_path = os.path.join(settings.BASE_DIR, "resume_input.json")
+                # with open(resume_input_path, "w", encoding="utf-8") as f:
+                #     json.dump(profile, f, indent=2, ensure_ascii=False)
 
                 # Step 4: Prepare job input
                 job = {
@@ -64,13 +110,13 @@ def generate_resume_view(request):
                 }
 
                 # Step 5: Generate tailored resume using LangGraph-backed generator
-                generated_resume = generate_resume(job, profile)
+                generated_resume = asyncio.run(generate_resume(job, profile))
 
                 request.session["generated_resume"] = generated_resume
                 request.session["uploaded_resume_name"] = uploaded_file.name
                 request.session["uploaded_resume_saved_path"] = file_path
 
-                messages.success(request, "Resume generated successfully.")
+                # messages.success(request, "Resume generated successfully.")
                 return redirect("preview_resume")
 
             except Exception as e:
