@@ -68,7 +68,7 @@ Important rules:
 
     # Start a streaming run
     
-    result = await client.runs.wait(thread['thread_id'], agent['assistant_id'], input={"user_message": user_message})
+    result = await client.runs.wait(thread['thread_id'], agent['assistant_id'], input={"user_message": user_message, "resume": profile})
     # print(result)
 
     output = result.get("user_message", "").get("content", "")

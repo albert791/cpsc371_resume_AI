@@ -26,6 +26,7 @@ class Context(TypedDict):
 class State:
     user_message: Optional[str] = "temp"
     intent: str = "chat"
+    resume: str = "temp"
 
 
 async def router(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
@@ -64,8 +65,8 @@ async def chat(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
 async def resume(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
     resume_input_path = os.path.join(os.getcwd(), "resume_input.json")
 
-    with open(resume_input_path, "r", encoding="utf-8") as file:
-        resume = file.read()
+    # with open(resume_input_path, "r", encoding="utf-8") as file:
+    #     resume = file.read()
 
     messages = [
         (
@@ -76,7 +77,7 @@ async def resume(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
             "human",
             f"""
 The user's parsed profile JSON is:
-{resume}
+{state.resume}
 
 The request is:
 {str(state.user_message)}
