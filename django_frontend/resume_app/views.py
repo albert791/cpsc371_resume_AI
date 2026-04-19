@@ -199,7 +199,8 @@ async def chatbot(request):
 
             output = result.get("user_message", "").get("content", "")
         
-            reply = result.get("user_message", "").get("content", "")
+            raw_reply = result.get("user_message", "").get("content", "")
+            reply = markdown.markdown(raw_reply, extensions=["fenced_code", "tables"])
     else:
         form = ChatForm()
 
