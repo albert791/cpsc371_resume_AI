@@ -1,8 +1,8 @@
-# Resume AI Assistant
+# AI Job Application Assistant
 
-CPSC 371 project for an AI-powered job application helper. Upload a base resume, paste a job description, generate a tailored draft, preview it, and ask the chatbot for job-search help.
+CPSC 371 project for job-search help. The website lets you upload a base resume, paste a job description, generate a tailored draft, preview it, and ask a chatbot for advice. A separate Python + Playwright scraper can collect Indeed job listings so you do not have to copy each posting by hand.
 
-The website is a Django app. Resume writing and chat run through a local LangGraph service backed by Ollama.
+The website is a Django app. Resume writing and chat run through a local LangGraph service backed by Ollama. The scraper lives in `scrapper/` and is not a page on the website.
 
 ## Website screenshots
 
@@ -34,6 +34,27 @@ After a successful generation, this page shows the tailored resume and a **Downl
 - Preview the result in the browser
 - Download the generated resume as a PDF
 - Ask the chatbot for resume or job-application advice
+- Scrape Indeed Canada job cards with Playwright and save them to JSON
+
+## Job scraper
+
+`scrapper/scraper.py` is the web automation piece. It uses Python, Playwright, and BeautifulSoup to:
+
+1. Open Indeed Canada for a search such as `software developer`
+2. Wait for job cards
+3. Read the title, company, and link from each card
+4. Click a card and copy the job description
+5. Save the cleaned results to `jobs_clean.json`
+
+This replaces the repetitive step of opening search results and copying postings one by one. It does not watch job alerts, apply to jobs, or run a full hands-off job-search loop.
+
+Run it from the project root after `playwright install`:
+
+```bash
+python scrapper/scraper.py
+```
+
+The default query in that file is `software developer`. Playwright is also used by the website to turn a generated resume into a PDF.
 
 ## Project layout
 
@@ -42,7 +63,7 @@ cpsc371_resume_AI/
 ├── django_frontend/     # Website: pages, upload form, preview, chatbot
 ├── AI/                  # LangGraph service used by generation and chat
 ├── resume/              # Resume parsing and generation helpers
-├── scrapper/            # Job scraping helper
+├── scrapper/            # Playwright scraper for Indeed job listings
 ├── ui/                  # Older Gradio chatbot UI
 ├── screenshots/         # Website screenshots used in this README
 ├── requierments.txt     # Python packages for the AI side
@@ -107,3 +128,19 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
 4. Click **Generate Resume**.
 5. Review the draft on **Preview**, then download the PDF if you want a file.
 6. Use **Chatbot** for resume tips or job-application questions.
+
+To collect job postings instead of pasting one description, run the scraper separately:
+
+```bash
+python scrapper/scraper.py
+```
+
+## What this project currently does
+
+This repo is a job-application helper with three working parts:
+
+- a Django website for resume upload, tailored resume generation, preview, PDF download, and chat
+- a LangGraph + Ollama backend for resume writing and chat
+- a Playwright scraper that searches Indeed and saves job listings
+
+It does not currently run as a fully autonomous agent that plans a job search, checks alerts, adapts the workflow, and submits applications. Application submission is only a stub in `agent/nodes.py`, and the website still asks the user to paste a job description.
