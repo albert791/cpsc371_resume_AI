@@ -15,7 +15,7 @@ class Route(BaseModel):
     route: Literal["resume", "chat"]
 
 
-llm = ChatOllama(model="gemma4")
+llm = ChatOllama(model="phi3")
 
 
 class Context(TypedDict):

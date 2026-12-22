@@ -6,7 +6,7 @@ from langchain_ollama import ChatOllama
 from typing import TypedDict, List, Optional
 from agent.state import AgentState
 
-llm = ChatOllama(model="gemma4")
+llm = ChatOllama(model="phi3")
 
 def classify_intent(state: AgentState) -> AgentState:
     """Ask the LLM what the user wants to do."""
